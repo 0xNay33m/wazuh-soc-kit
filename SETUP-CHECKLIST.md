@@ -52,8 +52,30 @@ block, validates with `wazuh-analysisd -t`, and restarts the manager once.
 
 Expected: `wazuh-manager active` and a printed pfSense Active-Response public key.
 
-- [ ] Confirm the key exists: `sudo cat /var/ossec/etc/pfsense_ar_key.pub`
-- [ ] Copy the `ssh-ed25519 ...` key (used in Step 7)
+**Getting the Active-Response public key**
+
+`--with-pfsense-setup` creates the keypair at `/var/ossec/etc/pfsense_ar_key`
+(private) and `/var/ossec/etc/pfsense_ar_key.pub` (public). Print the **public**
+key on the manager and copy the single `ssh-ed25519 ...` line; it is pasted onto
+pfSense in Step 7. The private key never leaves the manager.
+
+```bash
+# print the public key (one line)
+sudo cat /var/ossec/etc/pfsense_ar_key.pub
+```
+
+If the file is missing (for example, you deployed without `--with-pfsense-setup`),
+create the keypair first, then print the public key:
+
+```bash
+sudo ssh-keygen -t ed25519 -N '' -C "wazuh-ar@$(hostname -s)" \
+     -f /var/ossec/etc/pfsense_ar_key
+sudo chown root:wazuh /var/ossec/etc/pfsense_ar_key
+sudo chmod 600 /var/ossec/etc/pfsense_ar_key
+sudo cat /var/ossec/etc/pfsense_ar_key.pub
+```
+
+- [ ] Public key printed and copied (used in Step 7)
 - [ ] Optional overrides live in `/var/ossec/etc/soc-kit.env`
 
 ## Step 3 - [PF] Enable SSH and root login
