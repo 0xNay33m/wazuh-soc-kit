@@ -55,6 +55,7 @@ log "merging SOC kit custom ruleset into the clone"
 install -d -m 0755 "$CLONE/rules" "$CLONE/decoders" "$CLONE/lists"
 cp -f "$KIT_DIR/ruleset/custom/local_rules.xml"        "$CLONE/rules/900000-soc-kit.xml"
 cp -f "$KIT_DIR/ruleset/custom/custom_decoders.xml"    "$CLONE/decoders/909000-soc-kit_decoders.xml"
+cp -f "$KIT_DIR/ruleset/custom/pfsense_decoders.xml"   "$CLONE/decoders/910000-pfsense_decoders.xml"
 cp -f "$KIT_DIR/ruleset/custom/lists/wz_allowlist"     "$CLONE/lists/wz_allowlist"
 
 # ------------------------------------------------------- 3. declare the lists -

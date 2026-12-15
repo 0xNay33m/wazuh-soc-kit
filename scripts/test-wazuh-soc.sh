@@ -45,6 +45,7 @@ n=$(mgr "/bin/sh -c 'ls /var/ossec/etc/rules/*.xml 2>/dev/null | wc -l'" | tr -d
 mgr "grep -l '231000' /var/ossec/etc/rules/*.xml" >/dev/null 2>&1 && ok "UKCD rules present" || bad "UKCD rules missing"
 mgr "grep -q '100200' /var/ossec/etc/rules/900000-soc-kit.xml" >/dev/null 2>&1 && ok "SOC kit custom rules present" || bad "SOC kit custom rules missing"
 mgr "test -s /var/ossec/etc/lists/wz_allowlist" >/dev/null 2>&1 && ok "CDB allowlist present" || bad "CDB allowlist missing"
+mgr "test -s /var/ossec/etc/decoders/910000-pfsense_decoders.xml" >/dev/null 2>&1 && ok "pfSense decoders present" || bad "pfSense decoders missing"
 
 hdr "active response"
 mgr "grep -q 'pfsense-block' /var/ossec/etc/ossec.conf" >/dev/null 2>&1 && ok "pfsense-block present in ossec.conf" || bad "pfsense-block NOT in ossec.conf"

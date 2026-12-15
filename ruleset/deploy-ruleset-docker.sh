@@ -52,6 +52,7 @@ cp -fn "$CLONE"/seed-lists/*    "$RS/lists/"      2>/dev/null || true
 # our custom files
 cp -f "$KIT_DIR/ruleset/custom/local_rules.xml"     "$RS/rules/900000-soc-kit.xml"
 cp -f "$KIT_DIR/ruleset/custom/custom_decoders.xml" "$RS/decoders/909000-soc-kit_decoders.xml"
+cp -f "$KIT_DIR/ruleset/custom/pfsense_decoders.xml" "$RS/decoders/910000-pfsense_decoders.xml"
 cp -f "$KIT_DIR/ruleset/custom/lists/wz_allowlist"  "$RS/lists/wz_allowlist"
 
 # ------------------------------------------------------- 3. declare lists -----

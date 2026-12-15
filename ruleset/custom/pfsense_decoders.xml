@@ -1,0 +1,36 @@
+<!--
+  910000-pfsense_decoders.xml - pfSense firewall (filterlog) decoders.
+
+  Installed by the SOC kit as a FALLBACK for the stock Wazuh pfSense decoder:
+  Wazuh tries decoders in order and uses the first match, and stock decoders load
+  before the 9xxxxx custom ones - so this file cannot shadow a working stock
+  decoder. It only takes over for pfSense lines the stock decoder misses.
+
+  pfSense 'filterlog' layout (IPv4):
+    filterlog: <rule>,<subrule>,<anchor>,<tracker>,<iface>,<reason>,<action>,
+      <direction>,4,<tos>,<ecn>,<ttl>,<id>,<offset>,<flags>,<protoid>,<protoname>,
+      <length>,<srcip>,<dstip>[,<srcport>,<dstport>, ...]
+
+  pfSense 'filterlog' layout (IPv6):
+    filterlog: <rule>,<subrule>,<anchor>,<tracker>,<iface>,<reason>,<action>,
+      <direction>,6,<class>,<flowlabel>,<hoplimit>,<protoid>,<protoname>,
+      <length>,<srcip>,<dstip>[,<srcport>,<dstport>, ...]
+
+  Layouts vary by pfSense version / interface / IP version. Validate against your
+  own logs with:  sudo /var/ossec/bin/wazuh-logtest < /tmp/pf.log
+  See docs/PFSENSE-LOGS.md for the full workflow.
+-->
+
+<!-- IPv4 (TCP/UDP; ports extracted) -->
+<decoder name="pfsense-filterlog-ipv4">
+  <prematch>filterlog: </prematch>
+  <regex offset="after_prematch">^(\S*),(\S*),(\S*),(\d+),(\S+),(\S+),(\S+),(\S+),4,(\S*),(\S*),(\d+),(\d+),(\d+),(\S*),(\d+),(\S+),(\d+),(\d+\.\d+\.\d+\.\d+),(\d+\.\d+\.\d+\.\d+),(\d+),(\d+)</regex>
+  <order>fw_rule,fw_subrule,fw_anchor,tracker,iface,reason,action,direction,tos,ecn,ttl,fw_id,fw_offset,flags,protoid,protoname,length,srcip,dstip,srcport,dstport</order>
+</decoder>
+
+<!-- IPv6 (TCP/UDP; ports extracted) -->
+<decoder name="pfsense-filterlog-ipv6">
+  <prematch>filterlog: </prematch>
+  <regex offset="after_prematch">^(\S*),(\S*),(\S*),(\d+),(\S+),(\S+),(\S+),(\S+),6,(\S*),(\S*),(\d+),(\d+),(\S+),(\d+),(\S+),(\S+),(\d+),(\d+)</regex>
+  <order>fw_rule,fw_subrule,fw_anchor,tracker,iface,reason,action,direction,class,flowlabel,hoplimit,protoid,protoname,length,srcip,dstip,srcport,dstport</order>
+</decoder>

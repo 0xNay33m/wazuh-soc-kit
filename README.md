@@ -151,6 +151,7 @@ wazuh-soc-kit/
 
 - [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md) - printable end-to-end checklist
 - [docs/NETWORK.md](docs/NETWORK.md) - tested network topology and diagram
+- [docs/PFSENSE-LOGS.md](docs/PFSENSE-LOGS.md) - pfSense log decoding
 - [docs/](docs/README.md) - deployment guide, reproducible steps, dashboards
 - [pfsense/README.md](pfsense/README.md) - pfSense setup
 
