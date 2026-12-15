@@ -1,0 +1,36 @@
+<!--
+  909000-soc-kit_decoders.xml - decoders for the SOC kit.
+   Adds decoding for common inline web-attack indicators that arrive in access
+   logs (so the custom rules get data.srcip even when no stock decoder matches),
+   plus a JSON-friendly passthrough. Stock Wazuh already decodes pfSense, sshd,
+   Suricata and web-accesslog, so we only add what is missing.
+-->
+<decoder name="soc_kit_web_attack">
+  <program_name>nginx|apache2|httpd|novatech</program_name>
+  <prematch>GET|POST|HEAD|PUT|DELETE|OPTIONS|PATCH</prematch>
+  <regex offset="after_prematch">^ \S+ HTTP/\d\.\d</regex>
+</decoder>
+
+<decoder name="soc_kit_web_attack_sqli">
+  <parent>soc_kit_web_attack</parent>
+  <regex>union\s+select|or\s+1=1|sleep\(|benchmark\(|information_schema</regex>
+  <order>extra_data</order>
+</decoder>
+
+<decoder name="soc_kit_web_attack_xss">
+  <parent>soc_kit_web_attack</parent>
+  <regex><script>|onerror=|javascript:|%3Cscript</regex>
+  <order>extra_data</order>
+</decoder>
+
+<decoder name="soc_kit_web_attack_traversal">
+  <parent>soc_kit_web_attack</parent>
+  <regex>\.\./|\.\.%2f|%2e%2e/|/etc/passwd</regex>
+  <order>extra_data</order>
+</decoder>
+
+<decoder name="soc_kit_web_attack_cmdi">
+  <parent>soc_kit_web_attack</parent>
+  <regex>;\s*(cat|id|whoami|curl|wget|bash|sh)\b|\|\s*(nc|bash|sh)\b|`.*`</regex>
+  <order>extra_data</order>
+</decoder>

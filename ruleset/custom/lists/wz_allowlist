@@ -1,0 +1,12 @@
+# wz_allowlist - CDB list (never-block / never-alert sources).
+# Format:  <key>:<value>   (value is free text). Keys are matched by rule 100300.
+#
+# Keep management, the SOC itself, scanners and your operator host here.
+127.0.0.1:loopback
+192.168.10.1:pfSense management
+192.168.10.3:ESXi host
+192.168.10.109:pfSense WAN
+192.168.10.116:operator workstation
+192.168.20.198:NovaTech demo app
+192.168.30.1:lab gateway
+192.168.30.10:Wazuh manager (SOC)

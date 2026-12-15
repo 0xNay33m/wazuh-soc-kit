@@ -1,0 +1,27 @@
+# ---- secrets / keys (NEVER commit) ------------------------------------------
+pfsense_ar_key
+pfsense_ar_key.pub
+pfsense_known_hosts
+soc-kit.env
+*.key
+*.pem
+wazuh-install-files.tar
+single-node/config/credentials/
+.env
+
+# ---- runtime output / generated artefacts ------------------------------------
+*.log
+*.ndjson
+/tmp/
+dashboards/wazuh-attack-dashboards.ndjson
+
+# ---- OS / editor cruft -------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+__pycache__/
+*.pyc
