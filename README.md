@@ -1,7 +1,28 @@
 # Wazuh SOC Kit
 
-A reproducible, idempotent deployment kit that turns a fresh Ubuntu VM into a
-complete **Wazuh SOC** with automated perimeter blocking on pfSense.
+![Wazuh](https://img.shields.io/badge/Wazuh-4.14-00A3E0?logo=wazuh&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Ubuntu%2022.04%20%7C%2024.04-E95420?logo=ubuntu&logoColor=white)
+![Shell](https://img.shields.io/badge/shell-bash-4EAA25?logo=gnubash&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.x-3776AB?logo=python&logoColor=white)
+![pfSense](https://img.shields.io/badge/pfSense-2.6%2B-1E4C8A)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+A reproducible, idempotent kit that turns a fresh Ubuntu VM into a complete
+**Wazuh SOC** with automated perimeter blocking on pfSense.
+
+## Contents
+
+- [Overview](#overview)
+- [Key features](#key-features)
+- [Network topology](#network-topology)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Command-line options](#command-line-options)
+- [How it works](#how-it-works)
+- [Repository layout](#repository-layout)
+- [Notes](#notes)
+- [Documentation](#documentation)
+- [License](#license)
 
 ## Overview
 
@@ -15,6 +36,36 @@ A single command installs and configures:
 - Attack dashboards for the Wazuh Dashboard
 
 Deployment is idempotent: re-running applies only what changed.
+
+## Key features
+
+| Capability | Description |
+|------------|-------------|
+| Detection content | UK-Cyber-Defence ruleset plus custom web, SSH, IDS and pfSense rules |
+| Active response | Automatically blocks attacker IPs on pfSense (`WZ_BLOCK`), time-boxed |
+| Visibility | Attack overview dashboard bound to `wazuh-alerts-*` |
+| Safety rails | CDB allowlist, protected-network guards, config validation with rollback |
+| Delivery | One idempotent command; native all-in-one or Docker |
+
+## Network topology
+
+Tested three-VLAN lab: the attacker reaches the target only through pfSense, so the
+firewall can block it. Full detail in **[docs/NETWORK.md](docs/NETWORK.md)**.
+
+```mermaid
+flowchart TB
+  OP["Operator<br/>192.168.10.116"] -->|"ESXi SOAP :443"| ESXI["ESXi 7.0.3<br/>192.168.10.3"]
+  ATK["Attacker (parrot)<br/>192.168.10.104"] -->|"HTTP :80"| PFW["pfSense WAN<br/>192.168.10.109"]
+  PFW -->|"NAT :80"| APP["Demo app<br/>192.168.20.198"]
+  PFW ---|"LAN 192.168.30.1"| WZ["Wazuh manager<br/>192.168.30.10"]
+  WZ -.->|"SSH :22 - Active Response"| PFW
+```
+
+| VLAN | Subnet | Hosts |
+|------|--------|-------|
+| 10 - Management / WAN | `192.168.10.0/24` | ESXi `.3` · operator `.116` · pfSense WAN `.109` · attacker `.104` |
+| 20 - Target / DMZ | `192.168.20.0/24` | demo app `.198` |
+| 30 - SOC | `192.168.30.0/24` | pfSense LAN `.1` · Wazuh manager `.10` |
 
 ## Requirements
 
@@ -85,7 +136,7 @@ wazuh-soc-kit/
 ├─ dashboards/                  # dashboard builder + importer
 ├─ scripts/                     # self-test + ESXi helper
 ├─ attacks/                     # attack simulator
-└─ docs/                        # guides (deployment, steps, dashboards)
+└─ docs/                        # guides (network, deployment, steps, dashboards)
 ```
 
 ## Notes
@@ -99,6 +150,7 @@ wazuh-soc-kit/
 ## Documentation
 
 - [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md) - printable end-to-end checklist
+- [docs/NETWORK.md](docs/NETWORK.md) - tested network topology and diagram
 - [docs/](docs/README.md) - deployment guide, reproducible steps, dashboards
 - [pfsense/README.md](pfsense/README.md) - pfSense setup
 

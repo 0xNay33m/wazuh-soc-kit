@@ -9,6 +9,7 @@ Start with the combined checklist, then use the guides for detail.
 | [`../README.md`](../README.md) | Project overview + one-command quick start |
 | `DEPLOYMENT-GUIDE.md` | Deploy by environment type (docker / native / adopt / cluster / RHEL / ESXi lab) |
 | `REPRODUCIBLE-STEPS.md` | End-to-end reproducible steps, key gotchas, troubleshooting |
+| `NETWORK.md` | Tested network topology, VLAN/IP plan and diagram |
 | `ATTACK-VISUALIZATIONS.md` | Attack dashboards + visualisations |
 
 ## Step-by-step checklist (printable)
