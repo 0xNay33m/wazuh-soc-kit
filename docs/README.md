@@ -15,7 +15,7 @@ Start with the combined checklist, then use the guides for detail.
 
 | Checklist | Covers |
 |-----------|--------|
-| [`../SETUP-CHECKLIST.txt`](../SETUP-CHECKLIST.txt) | Combined end-to-end: manager + pfSense, in order |
+| [`../SETUP-CHECKLIST.md`](../SETUP-CHECKLIST.md) | Combined end-to-end: manager + pfSense, in order |
 | [`../pfsense/README.md`](../pfsense/README.md) | pfSense setup, prose version |
 
 > Historical / lab-specific material (the earlier manual auto-block, ESXi lab PDFs

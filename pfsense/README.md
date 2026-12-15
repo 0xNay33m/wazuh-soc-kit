@@ -206,6 +206,6 @@ pfctl -t WZ_BLOCK -T add 203.0.113.66
 
 ## Related docs
 
-- `../SETUP-CHECKLIST.txt` — combined end-to-end checklist (manager + pfSense)
+- `../SETUP-CHECKLIST.md` — combined end-to-end checklist (manager + pfSense)
 - `../docs/REPRODUCIBLE-STEPS.md` §3 — pfSense wiring (short form)
 - `../active-response/pfsense-block.py` — the manager-side AR script (paths/env it uses)
