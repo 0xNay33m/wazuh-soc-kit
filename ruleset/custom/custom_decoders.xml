@@ -19,7 +19,7 @@
 
 <decoder name="soc_kit_web_attack_xss">
   <parent>soc_kit_web_attack</parent>
-  <regex><script>|onerror=|javascript:|%3Cscript</regex>
+  <regex>&lt;script&gt;|onerror=|javascript:|%3Cscript</regex>
   <order>extra_data</order>
 </decoder>
 
