@@ -77,7 +77,7 @@ flowchart TB
 ## Quick start
 
 ```bash
-git clone <this-repo> wazuh-soc-kit && cd wazuh-soc-kit
+git clone https://github.com/0xNay33m/wazuh-soc-kit.git && cd wazuh-soc-kit
 
 # Native all-in-one (recommended)
 sudo ./deploy-wazuh-soc.sh --mode native --install
