@@ -31,7 +31,16 @@ logtest(){ local f; f=$(mktemp); printf '%s\n' "$@" > "$f"
 
 hdr "manager state"
 if mgr_out "/var/ossec/bin/wazuh-control status" | grep -q "wazuh-analysisd is running"; then
-  ok "wazuh-analysisd running"; else bad "wazuh-analysisd not running"; fi
+  ok "wazuh-analysisd running"
+else
+  # right after a deploy the manager may still be starting; wait up to ~30s
+  started=0
+  for _ in $(seq 1 15); do
+    sleep 2
+    if mgr_out "/var/ossec/bin/wazuh-control status" | grep -q "wazuh-analysisd is running"; then started=1; break; fi
+  done
+  (( started )) && ok "wazuh-analysisd running (after wait)" || bad "wazuh-analysisd not running"
+fi
 
 hdr "ruleset load (wazuh-analysisd -t)"
 if mgr_out "/var/ossec/bin/wazuh-analysisd -t" | grep -Eq 'ERROR|CRITICAL'; then
