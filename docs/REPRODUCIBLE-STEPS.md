@@ -152,8 +152,9 @@ via pfSense) you can drop this and SSH in directly.
 | `analysisd -t` errors | a custom rule references a non-existent `if_sid`; fix and redeploy |
 | guest exec fails | VM off or VMware Tools not running; power on first (§6) |
 
-Rule-ID hygiene: this kit uses **100000-100999**; UKCD uses **200000-23xxxx**;
-keep new custom rules inside 100000-100999 to avoid collisions.
+Rule-ID hygiene: this kit uses **190000-190999**. UKCD uses both 100xxx and
+2xxx ranges, so keep new custom rules in 190000-190999 to avoid duplicate-ID
+shadowing.
 
 ## 10. Session 2 findings (2026-12-14): active-response wiring
 

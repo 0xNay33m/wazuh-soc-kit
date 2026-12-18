@@ -22,14 +22,14 @@ rules (`ruleset/custom/local_rules.xml`) and the UKCD ruleset.
 
 | Attack | Rule(s) | Filter to add in the panel (`filter`/KQL) |
 |---|---|---|
-| Web attack (SQLi/XSS/traversal/cmdi) | 100200, 100204 | `rule.groups: web` |
-| SSH / auth brute force | 100106, 5763, 5720 | `rule.groups: authentication_failures` |
-| Port scan / recon | 100105 | `rule.groups: recon` |
-| IDS (Suricata) high severity | 100110, 86601 | `rule.groups: ids` |
-| pfSense blocked traffic | 100100, 100103 | `rule.groups: pfsense` |
-| Multi-vector critical | 100208 | `rule.groups: critical` |
+| Web attack (SQLi/XSS/traversal/cmdi) | 190200, 190204 | `rule.groups: web` |
+| SSH / auth brute force | 190106, 5763, 5720 | `rule.groups: authentication_failures` |
+| Port scan / recon | 190105 | `rule.groups: recon` |
+| IDS (Suricata) high severity | 190110, 86601 | `rule.groups: ids` |
+| pfSense blocked traffic | 190100, 190103 | `rule.groups: pfsense` |
+| Multi-vector critical | 190208 | `rule.groups: critical` |
 | **Auto-blocked sources** | AR firings | `rule.groups: autoblock` |
-| Allowlisted (suppressed) | 100300 | `rule.groups: soc_kit` (level 0) |
+| Allowlisted (suppressed) | 190300 | `rule.groups: soc_kit` (level 0) |
 
 To create a per-attack view quickly: **Dashboards ▸ Create ▸ Visualization**,
 pick the `wazuh-alerts-*` index pattern, use a **table** with metric `Count` and

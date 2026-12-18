@@ -143,7 +143,7 @@ wazuh-soc-kit/
 
 - Wazuh is pinned to **4.14** for compatibility with the UKCD ruleset and the
   native `/var/ossec` layout.
-- Keep custom rule IDs within **100000-109999** to avoid collisions with UKCD
+- Keep custom rule IDs within **190000-190999** to avoid collisions with UKCD
   (200000-23xxxx).
 - Environment-specific values (IPs, keys) belong in `/var/ossec/etc/soc-kit.env`.
 

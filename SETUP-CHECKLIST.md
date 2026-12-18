@@ -184,8 +184,8 @@ sudo ./scripts/test-wazuh-soc.sh
 ```
 
 Expected: PASS for manager state, `analysisd -t`, rule files, UKCD (`231000`),
-custom rules (`100200`), CDB allowlist, Active Response present and compiling,
-and logtest firing `100106` (SSH), `100200`/`100204` (web), `100103`/`100100`
+custom rules (`190200`), CDB allowlist, Active Response present and compiling,
+and logtest firing `190106` (SSH), `190200`/`190204` (web), `190103`/`190100`
 (pfSense). Final line: `RESULT: OK`.
 
 ## Step 12 - [MGR] Synthetic auto-block check

@@ -128,7 +128,7 @@ sudo /opt/wazuh-ukcd/deploy.sh --allow-dirty
 duplicate IDs ("Rule ID 'X' is duplicated…"). Check before adding:
 
 ```bash
-grep -rl '<rule id="100106"' /var/ossec/etc/rules/   # etc.
+grep -rl '<rule id="190106"' /var/ossec/etc/rules/   # etc.
 ```
 
 If taken, use a free high range (e.g. `995000+`) and add those IDs to the
