@@ -1,36 +1,17 @@
 <!--
-  909000-soc-kit_decoders.xml - decoders for the SOC kit.
-   Adds decoding for common inline web-attack indicators that arrive in access
-   logs (so the custom rules get data.srcip even when no stock decoder matches),
-   plus a JSON-friendly passthrough. Stock Wazuh already decodes pfSense, sshd,
-   Suricata and web-accesslog, so we only add what is missing.
+  909000-soc-kit_decoders.xml
+
+  Intentionally minimal. The stock Wazuh decoders already decode the log sources
+  this kit relies on (web-accesslog, pfSense filterlog, sshd, Suricata), and the
+  kit's detection rules (1001xx / 1002xx) build on those stock rules, so no custom
+  decoder is required.
+
+  Note: a decoder file must contain at least one <decoder> element (an empty or
+  comment-only file fails validation with "(1231) Invalid NULL element"), and a
+  top-level decoder needs a <prematch> or <program_name>. The no-op decoder below
+  satisfies both without matching real traffic. Replace it if you add site-specific
+  decoders - keep Wazuh's OSRegex limits in mind (limited alternation).
 -->
-<decoder name="soc_kit_web_attack">
-  <program_name>nginx|apache2|httpd|novatech</program_name>
-  <prematch>GET|POST|HEAD|PUT|DELETE|OPTIONS|PATCH</prematch>
-  <regex offset="after_prematch">^ \S+ HTTP/\d\.\d</regex>
-</decoder>
-
-<decoder name="soc_kit_web_attack_sqli">
-  <parent>soc_kit_web_attack</parent>
-  <regex>union\s+select|or\s+1=1|sleep\(|benchmark\(|information_schema</regex>
-  <order>extra_data</order>
-</decoder>
-
-<decoder name="soc_kit_web_attack_xss">
-  <parent>soc_kit_web_attack</parent>
-  <regex>&lt;script&gt;|onerror=|javascript:|%3Cscript</regex>
-  <order>extra_data</order>
-</decoder>
-
-<decoder name="soc_kit_web_attack_traversal">
-  <parent>soc_kit_web_attack</parent>
-  <regex>\.\./|\.\.%2f|%2e%2e/|/etc/passwd</regex>
-  <order>extra_data</order>
-</decoder>
-
-<decoder name="soc_kit_web_attack_cmdi">
-  <parent>soc_kit_web_attack</parent>
-  <regex>;\s*(cat|id|whoami|curl|wget|bash|sh)\b|\|\s*(nc|bash|sh)\b|`.*`</regex>
-  <order>extra_data</order>
+<decoder name="soc_kit_placeholder">
+  <prematch>soc_kit_placeholder_never_matches</prematch>
 </decoder>
