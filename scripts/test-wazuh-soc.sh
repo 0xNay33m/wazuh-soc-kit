@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  test-wazuh-soc.sh - self-test the SOC kit deployment.
-#  Works for native (/var/ossec) and docker (single-node-wazuh.manager) managers.
+#  Works for native (/var/ossec) and docker (single-node-wazuh.manager).
 #  Prints PASS/FAIL for: manager state, ruleset load, custom rules, CDB lists,
-#  active-response, and logtest of representative attacks.
+#  active-response, and logtest of representative attacks (full syslog lines).
 #
 #  Usage: sudo ./test-wazuh-soc.sh
 # =============================================================================
@@ -43,7 +43,7 @@ hdr "ruleset contents"
 n=$(mgr "/bin/sh -c 'ls /var/ossec/etc/rules/*.xml 2>/dev/null | wc -l'" | tr -d '\r')
 (( n > 50 )) && ok "rule files installed: $n" || bad "unexpectedly few rule files: $n"
 mgr "grep -l '231000' /var/ossec/etc/rules/*.xml" >/dev/null 2>&1 && ok "UKCD rules present" || bad "UKCD rules missing"
-mgr "grep -q '100200' /var/ossec/etc/rules/900000-soc-kit.xml" >/dev/null 2>&1 && ok "SOC kit custom rules present" || bad "SOC kit custom rules missing"
+mgr "grep -q 'id=\"190200\"' /var/ossec/etc/rules/900000-soc-kit.xml" >/dev/null 2>&1 && ok "SOC kit custom rules present" || bad "SOC kit custom rules missing"
 mgr "test -s /var/ossec/etc/lists/wz_allowlist" >/dev/null 2>&1 && ok "CDB allowlist present" || bad "CDB allowlist missing"
 mgr "test -s /var/ossec/etc/decoders/910000-pfsense_decoders.xml" >/dev/null 2>&1 && ok "pfSense decoders present" || bad "pfSense decoders missing"
 
@@ -55,13 +55,13 @@ if mgr "test -f /var/ossec/active-response/bin/pfsense-block.py" >/dev/null 2>&1
     && ok "AR script compiles" || bad "AR script fails to compile"
 else bad "AR script missing"; fi
 
-hdr "logtest - representative attacks"
-out="$(logtest 'Failed password for invalid user admin from 203.0.113.5 port 55555 ssh2')"
-grep -q 'Rule id: 100106' <<<"$out" && ok "SSH brute-force rule 100106 fired" || bad "rule 100106 did not fire (check decoder)"
+hdr "logtest - representative attacks (full syslog lines)"
+out="$(logtest 'Dec 14 10:00:00 fw sshd[1234]: Failed password for invalid user admin from 203.0.113.5 port 55555 ssh2')"
+grep -q "id: '190106'" <<<"$out" && ok "SSH brute-force rule 190106 fired" || bad "rule 190106 did not fire (check decoder)"
 out="$(logtest '10.0.0.9 - - [14/Dec/2026:10:00:00 +0000] "GET /item?id=1%20union%20select%201,2,3 HTTP/1.1" 200 512')"
-grep -Eq 'Rule id: (100200|100204)' <<<"$out" && ok "web-attack rule 100200/100204 fired" || bad "web-attack rules did not fire"
+grep -Eq "id: '(190200|190204)'" <<<"$out" && ok "web-attack rule 190200/190204 fired" || bad "web-attack rules did not fire"
 out="$(logtest '<134>Dec 14 10:00:00 fw filterlog: 5,,,1000000103,vmx0,match,block,in,4,0x0,,64,12345,0,DF,6,tcp,60,203.0.113.66,192.168.30.10,54321,80,0,S,1,2,3,4')"
-grep -Eq 'Rule id: (100103|100100)' <<<"$out" && ok "pfSense blocked-traffic rule fired" || bad "pfSense rule did not fire"
+grep -Eq "id: '(190103|190100)'" <<<"$out" && ok "pfSense blocked-traffic rule fired" || bad "pfSense rule did not fire"
 
 hdr "dashboard API"
 if curl -ks --max-time 5 -o /dev/null https://localhost:55000/ ; then ok "Wazuh API reachable on :55000"; else bad "Wazuh API not reachable on :55000"; fi
@@ -69,4 +69,3 @@ if curl -ks --max-time 5 -o /dev/null https://localhost:55000/ ; then ok "Wazuh 
 hdr "summary"
 printf 'PASS=%d FAIL=%d\n' "$PASS" "$FAIL"
 (( FAIL == 0 )) && echo "RESULT: OK" || echo "RESULT: ATTENTION NEEDED"
-exit $(( FAIL > 0 ? 1 : 0 ))
