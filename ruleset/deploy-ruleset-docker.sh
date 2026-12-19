@@ -56,6 +56,12 @@ cp -f "$KIT_DIR/ruleset/custom/pfsense_decoders.xml" "$RS/decoders/910000-pfsens
 cp -f "$KIT_DIR/ruleset/custom/lists/wz_allowlist"  "$RS/lists/wz_allowlist"
 
 # ------------------------------------------------------- 3. declare lists -----
+# Known UKCD file: decoder name contains '-' which the Wazuh API cannot parse,
+# breaking the dashboard Decoders page. Disable the decoder AND its dependent rule.
+for _bad in "$RS/decoders/frigidstealer_decoders.xml" "$RS/rules/100025-frigidstealer_rules.xml"; do
+  if [[ -f "$_bad" ]]; then mv -f "$_bad" "$_bad.disabled"; fi
+done
+
 log "declaring CDB lists in mounted ossec.conf"
 grep -q '</ruleset>' "$CONF" || die "no <ruleset> block in $CONF"
 REF="$WORK/ref"; DECL="$WORK/decl"; MISS="$WORK/miss"
