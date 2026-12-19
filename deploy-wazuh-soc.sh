@@ -166,6 +166,22 @@ Manager AR public key (authorize this ON pfSense, as root):
 EOF
 }
 
+push_pfsense_helpers() {       # $1 = root@pfSense  $2 = AR private key path
+  local host="$1" key="$2" kh=/tmp/pfsense_known_hosts
+  local s="-i $key -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$kh -o ConnectTimeout=6"
+  if ! ssh $s "$host" true >/dev/null 2>&1; then
+    log "helpers: pfSense not reachable with the AR key yet (authorize the pubkey, then re-run). Use the curl steps below."
+    return 0
+  fi
+  if scp -q $s "$KIT_DIR/pfsense/wazuh_pf_block.php" "$host:/usr/local/bin/wazuh_pf_block.php" \
+     && scp -q $s "$KIT_DIR/pfsense/pf-block.sh"        "$host:/root/pf-block.sh" \
+     && ssh $s "$host" 'chmod 755 /usr/local/bin/wazuh_pf_block.php; chmod 700 /root/pf-block.sh; /root/pf-block.sh list'; then
+    log "helpers: installed on pfSense ($host)"
+  else
+    log "helpers: scp failed; use the curl steps below"
+  fi
+}
+
 do_pfsense_setup() {
   local host
   case "$MODE" in
@@ -175,6 +191,7 @@ do_pfsense_setup() {
       write_soc_env /var/ossec/etc/soc-kit.env "$host"
       chown root:wazuh "/var/ossec/etc/$AR_KEY" /var/ossec/etc/soc-kit.env 2>/dev/null || true
       chmod 0600 "/var/ossec/etc/$AR_KEY"; chmod 0640 /var/ossec/etc/soc-kit.env
+      push_pfsense_helpers "$host" "/var/ossec/etc/$AR_KEY"
       print_pfsense_steps "/var/ossec/etc/$AR_KEY.pub" "$host"
       ;;
     docker)
@@ -188,6 +205,7 @@ do_pfsense_setup() {
       docker exec "$MGR" chown root:wazuh "/var/ossec/etc/$AR_KEY" /var/ossec/etc/soc-kit.env 2>/dev/null || true
       docker exec "$MGR" chmod 0600 "/var/ossec/etc/$AR_KEY"
       docker exec "$MGR" chmod 0640 /var/ossec/etc/soc-kit.env
+      push_pfsense_helpers "$host" "$STACK_DIR/$AR_KEY"
       log "NOTE(docker): key/env live inside the container - re-run --with-pfsense-setup after the manager is recreated."
       print_pfsense_steps "$STACK_DIR/$AR_KEY.pub" "$host"
       ;;
