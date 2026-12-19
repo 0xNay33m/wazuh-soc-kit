@@ -42,7 +42,7 @@ chmod +x wazuh-install.sh
 # -a => all-in-one (indexer + manager + dashboard). -i ignores HW checks if any
 # minimal VM. Credentials end up in /root/wazuh-install-files.tar.
 log "running installer (-a). This takes a while..."
-bash wazuh-install.sh -a -i || die "wazuh all-in-one install failed - see /var/log/wazuh-install.log"
+bash wazuh-install.sh -a -i -o || die "wazuh all-in-one install failed - see /var/log/wazuh-install.log"
 
 if [[ -f /root/wazuh-install-files.tar ]]; then
   log "credentials saved to /root/wazuh-install-files.tar (admin + dashboard)"
