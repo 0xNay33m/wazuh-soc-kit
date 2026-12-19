@@ -94,6 +94,15 @@ else
   log "active-response config already present in ossec.conf - leaving it"
 fi
 
+# ---- enable pfSense syslog reception (:514) + raw JSON archiving ----
+if grep -q '<logall_json>no</logall_json>' "$CONF"; then sed -i 's#<logall_json>no</logall_json>#<logall_json>yes</logall_json>#' "$CONF"; fi
+if ! grep -q '<connection>syslog</connection>' "$CONF"; then
+  _net=$(ip -o -4 addr show scope global 2>/dev/null | awk '{print $4}' | head -1 | sed 's#/[0-9]*##' | awk -F. '{print $1"."$2"."$3".0/24"}')
+  [ -n "$_net" ] || _net=127.0.0.0/8
+  _t=$(mktemp)
+  awk -v net="$_net" 'BEGIN{a=0} /<\/ossec_config>/{ if(!a){print "  <remote>"; print "    <connection>syslog</connection>"; print "    <port>514</port>"; print "    <protocol>udp</protocol>"; print "    <allowed-ips>"net"</allowed-ips>"; print "  </remote>"; a=1}} {print}' "$CONF" > "$_t" && cat "$_t" > "$CONF" && rm -f "$_t"
+  log "enabled pfSense syslog :514 (allowed $_net) + logall_json"
+fi
 # --------------------------------------------------------- 6. validate+restart -
 log "validating with wazuh-analysisd -t"
 rc=0
