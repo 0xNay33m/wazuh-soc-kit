@@ -7,13 +7,15 @@
 #
 #  Usage:
 #     sudo ./deploy-wazuh-soc.sh [--mode native|docker] [--install] [--skip-dashboards]
-#                                [--with-pfsense-setup] [--ukcd-ref main] [--yes]
+#                                [--with-pfsense-setup | --pfsense-install] [--ukcd-ref main] [--yes]
 #
 #  --install   also install Wazuh itself (native all-in-one or docker stack)
 #  --mode      default: auto-detected (native /var/ossec present -> native;
 #              a running wazuh manager container -> docker)
 #  --with-pfsense-setup  generate/install the AR SSH key + soc-kit.env overrides,
 #              and print the pfSense-side (GUI) steps that finish the auto-block
+#  --pfsense-install     alias of --with-pfsense-setup; prints the pfSense helper
+#              install commands (curl) + firewall/key steps to run on pfSense
 #  --yes       non-interactive
 # =============================================================================
 set -Eeuo pipefail
@@ -46,6 +48,7 @@ while (( $# )); do
     --install)         DO_INSTALL=1; shift ;;
     --skip-dashboards) SKIP_DASH=1; shift ;;
     --with-pfsense-setup) PFSENSE_SETUP=1; shift ;;
+    --pfsense-install)    PFSENSE_SETUP=1; shift ;;
     --yes|-y)          ASSUME_YES=1; shift ;;
     --ukcd-ref)        UKCD_REF="${2:?}"; shift 2 ;;
     -h|--help)         awk 'NR==1{next} /^#/{sub(/^# ?/,"");print;next} {exit}' "$0"; exit 0 ;;
@@ -138,10 +141,13 @@ Manager AR public key (authorize this ON pfSense, as root):
 3. Firewall > Rules > Floating > Add: Action Block, Interface WAN+LAN,
    Source WZ_BLOCK, Destination any, Log on, "quick"; move it to the top.
    Verify (GUI > Diagnostics > Command Prompt): pfctl -sr | grep -c WZ_BLOCK -> 3
-4. Install the helper on pfSense (GUI > Diagnostics > Command Prompt, root):
-       install -m 755 wazuh_pf_block.php /usr/local/bin/wazuh_pf_block.php
-       install -m 700 pf-block.sh        /root/pf-block.sh
-   (from ${KIT_DIR}/pfsense/ ; paste the file contents if you cannot scp)
+4. Install the helpers ON pfSense: Diagnostics > Command Prompt > Execute Shell
+   Command, ONE line per Execute (do not combine commands):
+       curl -k -o /usr/local/bin/wazuh_pf_block.php https://raw.githubusercontent.com/0xNay33m/wazuh-soc-kit/main/pfsense/wazuh_pf_block.php
+       curl -k -o /root/pf-block.sh                https://raw.githubusercontent.com/0xNay33m/wazuh-soc-kit/main/pfsense/pf-block.sh
+       chmod 755 /usr/local/bin/wazuh_pf_block.php
+       chmod 700 /root/pf-block.sh
+       /root/pf-block.sh list        (expect: 198.51.100.254)
 5. Authorize the key (GUI > Diagnostics > Command Prompt, root shell):
        mkdir -p /root/.ssh && chmod 700 /root/.ssh
        printf '%s\n' '${keyline}' >> /root/.ssh/authorized_keys
