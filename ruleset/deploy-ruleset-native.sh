@@ -117,4 +117,10 @@ systemctl restart "$SERVICE"
 for _ in $(seq 1 30); do systemctl is-active --quiet "$SERVICE" && { log "$SERVICE active"; break; }; sleep 2; done
 systemctl is-active --quiet "$SERVICE" || die "$SERVICE did not come back"
 
+# ---- ship raw archives (pfSense filterlog etc.) to the indexer ----
+if [ -f /etc/filebeat/filebeat.yml ]; then
+  sed -i '/^[[:space:]]*archives:[[:space:]]*$/{n;s/enabled: false/enabled: true/}' /etc/filebeat/filebeat.yml
+  systemctl restart filebeat 2>/dev/null || true
+  log "enabled filebeat archives shipping (raw logs -> wazuh-archives-*)"
+fi
 log "ruleset deployed. Next: configure pfSense + run scripts/test-wazuh-soc.sh"
