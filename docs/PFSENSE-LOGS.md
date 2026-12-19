@@ -87,3 +87,19 @@ working stock decoder - it only adds coverage for the misses.
 - [../ruleset/custom/pfsense_decoders.xml](../ruleset/custom/pfsense_decoders.xml)
 - [NETWORK.md](NETWORK.md)
 - [REPRODUCIBLE-STEPS.md](REPRODUCIBLE-STEPS.md)
+## Receiving pfSense syslog on the manager (so Discover shows filterlog)
+
+By default the manager only accepts Wazuh-agent traffic (1514) and does not archive
+raw events. To receive pfSense firewall logs and search `filterlog` in Discover:
+
+1. Manager `ossec.conf`: add a syslog listener and enable JSON archiving:
+   `<remote><connection>syslog</connection><port>514</port><protocol>udp</protocol><allowed-ips>192.168.40.0/24</allowed-ips></remote>`
+   and set `<logall_json>yes</logall_json>`, then restart `wazuh-manager`.
+   (`deploy-ruleset-native.sh` now does this automatically.)
+2. pfSense: **Status > System Logs > Settings > Remote Logging** -> enable, server
+   `<manager-ip>:514` UDP, tick Firewall (+ System) logs.
+3. Discover: select the index pattern **`wazuh-archives-*`** (raw events) and search
+   `filterlog`. Blocked traffic from non-allowlisted IPs also alerts in `wazuh-alerts-*`
+   (the `wz_allowlist` CDB suppresses mgmt/operator IPs like 192.168.10.116).
+
+Our decoder `pfsense-filterlog-ipv4` + rules `190103`/`190100` handle these events.
