@@ -24,6 +24,11 @@ die(){ log "ERROR: $*"; exit 1; }
 
 [[ -n "$OSD_PASS" ]] || die "set OSD_PASS (dashboard admin password)"
 command -v python3 >/dev/null || die "python3 required"
+# ensure the raw + alert index patterns exist so Discover can query them
+ensure_ip(){ local id="$1" title="$2" c; c=$(curl -ks -o /dev/null -w '%{http_code}' -u "${OSD_USER}:${OSD_PASS}" -H 'osd-xsrf: true' -H "securitytenant: ${TENANT}" -H 'Content-Type: application/json' -X POST "${OSD_URL}/api/saved_objects/index-pattern/${id}" -d "{\"attributes\":{\"title\":\"${title}\",\"timeFieldName\":\"timestamp\"}}" || true); [ "$c" = "409" ] && curl -ks -o /dev/null -u "${OSD_USER}:${OSD_PASS}" -H 'osd-xsrf: true' -H "securitytenant: ${TENANT}" -H 'Content-Type: application/json' -X PUT "${OSD_URL}/api/saved_objects/index-pattern/${id}" -d "{\"attributes\":{\"title\":\"${title}\",\"timeFieldName\":\"timestamp\"}}" || true; }
+ensure_ip wazuh-archives 'wazuh-archives-*'
+ensure_ip wazuh-alerts 'wazuh-alerts-*'
+
 
 NDJSON="$(mktemp --suffix=.ndjson)"; trap 'rm -f "$NDJSON"' EXIT
 python3 "$KIT_DIR/dashboards/build-dashboards.py" --index-pattern "$INDEX_PATTERN" > "$NDJSON"
