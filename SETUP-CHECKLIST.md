@@ -120,36 +120,24 @@ Save / Apply and move the rule to the top (quick enabled).
 
 ## Step 6 - [PF] Install the helpers
 
-The helpers ship in the repo under `pfsense/` (`pf-block.sh` and
-`wazuh_pf_block.php`). Put them on pfSense with one of the methods below, then set
-permissions. pfSense refuses root SSH *password* login, so scp needs the
-Active-Response key (authorized in Step 7) - otherwise use the GUI method now.
+On pfSense go to **Diagnostics > Command Prompt > Execute Shell Command** and run
+these **one line per Execute** (don't chain with `;`/`&&` - pfSense flattens the
+line). Each `curl` pulls the exact repo file straight to the correct path.
 
-**Method A - GUI paste (no scp; works before the key step)**
-
-pfSense **Diagnostics > Edit File**: create each file, paste the matching repo
-contents, and Save:
-
-- `/root/pf-block.sh` - contents of `pfsense/pf-block.sh`
-- `/usr/local/bin/wazuh_pf_block.php` - contents of `pfsense/wazuh_pf_block.php`
-
-Then **Diagnostics > Command Prompt** (runs as root):
-
+```sh
+curl -k -o /usr/local/bin/wazuh_pf_block.php https://raw.githubusercontent.com/0xNay33m/wazuh-soc-kit/main/pfsense/wazuh_pf_block.php
+```
+```sh
+curl -k -o /root/pf-block.sh https://raw.githubusercontent.com/0xNay33m/wazuh-soc-kit/main/pfsense/pf-block.sh
+```
+```sh
+chmod 755 /usr/local/bin/wazuh_pf_block.php
+```
 ```sh
 chmod 700 /root/pf-block.sh
-chmod 755 /usr/local/bin/wazuh_pf_block.php
-/root/pf-block.sh list
 ```
-
-**Method B - scp from the Wazuh manager (do Step 7 first so the key is authorized)**
-
-From the manager, inside the kit repo:
-
 ```sh
-KEY=/var/ossec/etc/pfsense_ar_key
-scp -i $KEY pfsense/pf-block.sh        root@192.168.30.1:/root/pf-block.sh
-scp -i $KEY pfsense/wazuh_pf_block.php root@192.168.30.1:/usr/local/bin/wazuh_pf_block.php
-ssh -i $KEY root@192.168.30.1 'chmod 700 /root/pf-block.sh; chmod 755 /usr/local/bin/wazuh_pf_block.php; /root/pf-block.sh list'
+/root/pf-block.sh list
 ```
 
 - [ ] `/root/pf-block.sh list` prints only `198.51.100.254`
