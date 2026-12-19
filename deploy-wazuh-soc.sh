@@ -34,6 +34,13 @@ WORK=""
 AR_KEY="pfsense_ar_key"
 MGR="${MGR:-single-node-wazuh.manager}"
 STACK_DIR="${STACK_DIR:-/opt/wazuh-soc}"
+# ---- auto-detect pfSense (default gateway) and this manager's own network(s) ----
+DETECTED_GW="$(ip -o -4 route show default 2>/dev/null | awk '{print $3; exit}')"
+[ -n "$DETECTED_GW" ] || DETECTED_GW="192.168.30.1"
+DETECTED_SAFE_NETS="$(ip -o -4 addr show scope global 2>/dev/null | awk '{print $4}' | sed 's#/.*##' | awk -F. 'NF==4{print $1"."$2"."$3".0/24"}' | sort -u | paste -sd, -)"
+[ -n "$DETECTED_SAFE_NETS" ] || DETECTED_SAFE_NETS="127.0.0.0/8"
+DETECTED_SAFE_IPS="$DETECTED_GW,127.0.0.1,0.0.0.0"
+for _ip in $(hostname -I 2>/dev/null); do DETECTED_SAFE_IPS="$DETECTED_SAFE_IPS,$_ip"; done
 
 log()  { printf '%s [soc-kit] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" | tee -a "$LOG_FILE" >&2; }
 die()  { log "ERROR: $*"; exit 1; }
@@ -120,8 +127,8 @@ write_soc_env() {              # $1 = path, $2 = pfSense host
 PFSENSE_HOST=$h
 PFSENSE_SSH_KEY=/var/ossec/etc/$AR_KEY
 PFSENSE_REMOTE_CMD=/usr/local/bin/wazuh_pf_block.php
-SAFE_IPS=127.0.0.1,0.0.0.0,192.168.10.1,192.168.10.3,192.168.10.109,192.168.10.116
-SAFE_NETS=192.168.20.0/24,192.168.30.0/24
+SAFE_IPS=$DETECTED_SAFE_IPS
+SAFE_NETS=$DETECTED_SAFE_NETS
 EOF
   log "wrote default overrides to $f"
 }
@@ -163,7 +170,7 @@ do_pfsense_setup() {
   local host
   case "$MODE" in
     native)
-      host="$(soc_env_host /var/ossec/etc/soc-kit.env || echo root@192.168.30.1)"
+      host="root@$DETECTED_GW"
       gen_ar_key "/var/ossec/etc/$AR_KEY"
       write_soc_env /var/ossec/etc/soc-kit.env "$host"
       chown root:wazuh "/var/ossec/etc/$AR_KEY" /var/ossec/etc/soc-kit.env 2>/dev/null || true
@@ -173,7 +180,7 @@ do_pfsense_setup() {
     docker)
       have docker || die "docker required for --mode docker"
       docker ps --format '{{.Names}}' | grep -qx "$MGR" || die "$MGR not running"
-      host="$(soc_env_host "$STACK_DIR/soc-kit.env" || echo root@192.168.30.1)"
+      host="root@$DETECTED_GW"
       gen_ar_key "$STACK_DIR/$AR_KEY"
       write_soc_env "$STACK_DIR/soc-kit.env" "$host"
       docker cp "$STACK_DIR/$AR_KEY"     "$MGR:/var/ossec/etc/$AR_KEY"
@@ -199,6 +206,16 @@ main() {
 
   if (( ! SKIP_DASH )); then
     log "importing dashboards"
+    if [[ -z "${OSD_PASS:-}" ]]; then
+      if [[ ! -f /root/wazuh-install-files/wazuh-passwords.txt ]] && [[ -f /root/wazuh-install-files.tar ]]; then
+        tar -xf /root/wazuh-install-files.tar -C /root 2>/dev/null || true
+      fi
+      if [[ -f /root/wazuh-install-files/wazuh-passwords.txt ]]; then
+        OSD_PASS="$(awk '/admin/ && /(username|User)/{w=1;next} w && /(password|Password)/{sub(/^[^:]*:[[:space:]]*/,""); gsub(/["\047]/,""); print; exit}' /root/wazuh-install-files/wazuh-passwords.txt 2>/dev/null)"
+        export OSD_PASS
+        [[ -n "$OSD_PASS" ]] && log "auto-loaded dashboard admin password"
+      fi
+    fi
     bash "$KIT_DIR/dashboards/import-dashboards.sh" || log "dashboard import returned non-zero (check manually)"
   fi
 
