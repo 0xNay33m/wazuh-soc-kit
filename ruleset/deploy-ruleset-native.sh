@@ -65,6 +65,11 @@ log "declaring CDB lists (lists + seed-lists) - no restart yet"
 # ------------------------------------------------------------ 4. deploy them --
 log "running UKCD deploy.sh (no restart); it validates and rolls back on failure"
 ( cd "$CLONE" && ./deploy.sh --no-restart --allow-dirty )
+# Known UKCD file: decoder name contains '-' which the Wazuh API cannot parse,
+# breaking the dashboard Decoders page. Disable the decoder AND its dependent rule.
+for _bad in /var/ossec/etc/decoders/frigidstealer_decoders.xml /var/ossec/etc/rules/100025-frigidstealer_rules.xml; do
+  if [[ -f "$_bad" ]]; then mv -f "$_bad" "$_bad.disabled"; log "disabled $(basename "$_bad") (UKCD API-incompatible)"; fi
+done
 
 # ----------------------------------------------- 5. active-response install ---
 log "installing pfSense active-response script"
